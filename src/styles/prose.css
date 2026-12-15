@@ -43,6 +43,7 @@
 }
 
 .prose a {
+  color: var(--color-accent);
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 0.2em;
@@ -69,7 +70,7 @@
 
 .prose blockquote {
   padding-inline-start: var(--space-4);
-  border-inline-start: 2px solid var(--color-border-strong);
+  border-inline-start: 2px solid var(--color-accent);
   color: var(--color-text-muted);
 }
 

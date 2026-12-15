@@ -11,6 +11,7 @@
   --font-sans:
     'Inter Variable', 'Noto Sans SC Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI',
     'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif;
+  --font-display: Georgia, 'Times New Roman', 'Songti SC', 'Noto Serif CJK SC', SimSun, serif;
   --font-mono:
     'JetBrains Mono Variable', ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono',
     monospace;
@@ -56,15 +57,17 @@
   --duration: 150ms;
   --ease: ease;
 
-  /* 色彩（浅灰） */
+  /* 保留原底色，面板与文字取暖白、墨色和暗红 */
   --color-bg: #e7e7e7;
-  --color-surface: #f3f3f3;
-  --color-text: #1b1b1b;
-  --color-text-muted: #5c5c5c;
-  --color-border: #cfcfcf;
-  --color-border-strong: #a8a8a8;
-  --color-focus: #1b1b1b;
-  --color-selection: #d5d5d5;
+  --color-surface: #fcf9f2;
+  --color-panel: rgb(252 249 242 / 0.88);
+  --color-text: #2d2929;
+  --color-text-muted: #625b56;
+  --color-border: #cfc6bb;
+  --color-border-strong: #a3978a;
+  --color-accent: #873f37;
+  --color-focus: var(--color-accent);
+  --color-selection: #ecd2c5;
 }
 
 /* 2. 基础重置 -------------------------------------------------------------- */
@@ -147,11 +150,21 @@ a:hover {
   color: var(--color-text);
 }
 
+time {
+  color: var(--color-accent);
+}
+
+time,
 code,
 pre,
 kbd,
 samp {
   font-family: var(--font-mono);
+}
+
+h1,
+h2 {
+  font-family: var(--font-display);
 }
 
 h1,
@@ -216,7 +229,7 @@ h4 {
 }
 
 .home-background .site-footer {
-  background-color: rgb(243 243 243 / 0.82);
+  background-color: var(--color-panel);
   -webkit-backdrop-filter: blur(18px) saturate(1.05);
   backdrop-filter: blur(18px) saturate(1.05);
 }

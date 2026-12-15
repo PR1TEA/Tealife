@@ -158,10 +158,11 @@ const homeSections = SECTIONS.filter((section) => section.href === '/photography
     max-width: 22ch;
     margin-inline: auto;
     font-size: clamp(1.75rem, 4vw, 3.5rem);
-    font-weight: 600;
+    font-style: italic;
+    font-weight: 400;
     line-height: 1.2;
-    letter-spacing: -0.03em;
-    text-shadow: 0 2px 24px rgb(0 0 0 / 0.35);
+    letter-spacing: -0.01em;
+    text-shadow: 0 1px 4px var(--color-surface);
   }
 
   .hero__actions {
@@ -172,86 +173,44 @@ const homeSections = SECTIONS.filter((section) => section.href === '/photography
     gap: var(--space-2);
   }
 
-  .hero__rss {
-    display: inline-flex;
-    align-items: center;
-    padding: 0.375rem 0.75rem;
-    border: 1px solid var(--color-border-strong);
-    border-radius: var(--radius-full);
-    color: var(--color-text-muted);
-    font-size: var(--text-sm);
-    line-height: 1;
-    text-decoration: none;
-    white-space: nowrap;
-    transition:
-      color var(--duration) var(--ease),
-      border-color var(--duration) var(--ease);
-  }
-
-  .hero__rss:hover,
-  .hero__rss.is-copied {
-    color: var(--color-text);
-    border-color: var(--color-text-muted);
-  }
-
-  .hero__github {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.375rem;
-    padding: 0.375rem 0.75rem;
-    border: 1px solid var(--color-border-strong);
-    border-radius: var(--radius-full);
-    color: var(--color-text-muted);
-    font-size: var(--text-sm);
-    line-height: 1;
-    text-decoration: none;
-    white-space: nowrap;
-    transition:
-      color var(--duration) var(--ease),
-      border-color var(--duration) var(--ease);
-  }
-
-  .hero__github svg {
-    width: 1rem;
-    height: 1rem;
-    flex: none;
-  }
-
-  .hero__github:hover {
-    color: var(--color-text);
-    border-color: var(--color-text-muted);
-  }
-
+  .hero__rss,
+  .hero__github,
   .hero__email {
     display: inline-flex;
     align-items: center;
     gap: 0.375rem;
     padding: 0.375rem 0.75rem;
     border: 1px solid var(--color-border-strong);
-    border-radius: var(--radius-full);
-    background-color: transparent;
-    color: var(--color-text-muted);
-    font: inherit;
+    border-radius: var(--radius-sm);
+    background-color: var(--color-panel);
+    color: var(--color-text);
     font-size: var(--text-sm);
     line-height: 1;
+    text-decoration: none;
     white-space: nowrap;
-    cursor: pointer;
-    appearance: none;
     transition:
       color var(--duration) var(--ease),
       border-color var(--duration) var(--ease);
   }
 
+  .hero__email {
+    appearance: none;
+  }
+
+  .hero__github svg,
   .hero__email svg {
     width: 1rem;
     height: 1rem;
     flex: none;
   }
 
+  .hero__rss:hover,
+  .hero__rss.is-copied,
+  .hero__github:hover,
   .hero__email:hover,
   .hero__email.is-copied {
-    color: var(--color-text);
-    border-color: var(--color-text-muted);
+    color: var(--color-accent);
+    border-color: currentColor;
   }
 
   .hero__scroll {
@@ -293,20 +252,12 @@ const homeSections = SECTIONS.filter((section) => section.href === '/photography
     gap: var(--space-6);
   }
 
-  .home-profile {
-    padding: var(--space-5);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-md);
-    background-color: rgb(243 243 243 / 0.82);
-    -webkit-backdrop-filter: blur(18px) saturate(1.05);
-    backdrop-filter: blur(18px) saturate(1.05);
-  }
-
+  .home-profile,
   .home-body__main {
     padding: var(--space-5);
     border: 1px solid var(--color-border);
     border-radius: var(--radius-md);
-    background-color: rgb(243 243 243 / 0.82);
+    background-color: var(--color-panel);
     -webkit-backdrop-filter: blur(18px) saturate(1.05);
     backdrop-filter: blur(18px) saturate(1.05);
   }
@@ -332,7 +283,7 @@ const homeSections = SECTIONS.filter((section) => section.href === '/photography
     gap: 0.25rem;
     padding: 0.375rem 0.75rem;
     border: 1px solid var(--color-border-strong);
-    border-radius: var(--radius-full);
+    border-radius: var(--radius-sm);
     color: var(--color-text-muted);
     font-size: var(--text-sm);
     line-height: 1;
@@ -344,8 +295,8 @@ const homeSections = SECTIONS.filter((section) => section.href === '/photography
   }
 
   .home-articles__more:hover {
-    color: var(--color-text);
-    border-color: var(--color-text-muted);
+    color: var(--color-accent);
+    border-color: currentColor;
   }
 
   .home-sections {
@@ -364,6 +315,7 @@ const homeSections = SECTIONS.filter((section) => section.href === '/photography
   }
 
   .section-link__label {
+    font-family: var(--font-display);
     font-size: var(--text-lg);
   }
 

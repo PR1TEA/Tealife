@@ -75,7 +75,7 @@
     padding: var(--space-5);
     border: 1px solid var(--color-border);
     border-radius: var(--radius-md);
-    background-color: rgb(243 243 243 / 0.82);
+    background-color: var(--color-panel);
     -webkit-backdrop-filter: blur(18px) saturate(1.05);
     backdrop-filter: blur(18px) saturate(1.05);
   }
@@ -117,12 +117,9 @@
     border-radius: 0.25rem;
   }
 
-  .calendar__table :global(.calendar__today) {
-    color: var(--color-text);
-  }
-
   .calendar__table :global(.calendar__today) :global(.calendar__day) {
-    border: 1px solid var(--color-text);
+    background-color: var(--color-accent);
+    color: var(--color-surface);
     font-weight: 700;
   }
 </style>

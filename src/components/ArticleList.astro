@@ -60,6 +60,7 @@ const { articles } = Astro.props;
   .article-list__title {
     display: block;
     margin-block-start: var(--space-2);
+    font-family: var(--font-display);
     font-size: var(--text-lg);
     font-weight: 600;
     line-height: 1.4;
@@ -77,6 +78,7 @@ const { articles } = Astro.props;
   }
 
   .article-list__link:hover .article-list__title {
+    color: var(--color-accent);
     text-decoration: underline;
     text-underline-offset: 0.2em;
   }
