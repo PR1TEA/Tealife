@@ -39,7 +39,11 @@ function isActive(href: string): boolean {
 
 <style>
   .site-header {
-    border-block-end: 1px solid var(--color-border);
+    border-block-end: 1px solid var(--color-ink);
+    background-color: var(--color-panel);
+    box-shadow:
+      0 3px var(--color-surface),
+      0 4px var(--color-ink);
   }
 
   .site-header--overlay {
@@ -47,15 +51,6 @@ function isActive(href: string): boolean {
     inset-block-start: 0;
     inset-inline: 0;
     z-index: 20;
-    border-block-end-color: var(--color-border);
-  }
-
-  .site-header--overlay .brand {
-    color: var(--color-text);
-  }
-
-  .site-header--overlay .nav a {
-    color: var(--color-text);
   }
 
   .site-header__inner {
@@ -70,9 +65,11 @@ function isActive(href: string): boolean {
     display: inline-flex;
     align-items: center;
     gap: 0.5rem;
+    color: var(--color-ink);
     font-family: var(--font-display);
     font-size: var(--text-lg);
-    font-weight: 600;
+    font-style: italic;
+    font-weight: 700;
     letter-spacing: -0.01em;
     text-decoration: none;
   }
@@ -94,8 +91,9 @@ function isActive(href: string): boolean {
 
   .nav a {
     display: inline-block;
-    color: var(--color-text-muted);
+    color: var(--color-ink);
     font-size: var(--text-sm);
+    font-weight: 500;
     text-decoration: none;
     transition: color var(--duration) var(--ease);
   }
@@ -107,7 +105,7 @@ function isActive(href: string): boolean {
 
   .nav a[aria-current='page'] {
     text-decoration: underline;
-    text-decoration-thickness: 1px;
+    text-decoration-thickness: 2px;
     text-underline-offset: 0.35em;
     text-decoration-color: currentColor;
   }

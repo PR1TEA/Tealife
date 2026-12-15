@@ -35,7 +35,8 @@ const { articles } = Astro.props;
     margin: var(--space-6) 0 0;
     padding: 0;
     list-style: none;
-    border-block-start: 1px solid var(--color-border);
+    border-block-start: 1px solid var(--color-ink);
+    box-shadow: 0 -3px var(--color-ink);
   }
 
   .article-list li {
@@ -60,9 +61,10 @@ const { articles } = Astro.props;
   .article-list__title {
     display: block;
     margin-block-start: var(--space-2);
+    color: var(--color-ink);
     font-family: var(--font-display);
     font-size: var(--text-lg);
-    font-weight: 600;
+    font-weight: 700;
     line-height: 1.4;
   }
 

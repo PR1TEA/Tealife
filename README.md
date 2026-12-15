@@ -77,7 +77,7 @@ category: '摄影'
 | 加友链             | 编辑 [friendsconfig.ts](src/config/friendsconfig.ts)。`weight` 越大越靠前，`enabled: false` 隐藏条目。另见[友链示例](src/content/articles/friends-guide.md)。 |
 | 调整外观           | [global.css](src/styles/global.css) 管理颜色、字体和容器，[prose.css](src/styles/prose.css) 管理文章与动态的正文排版。                                        |
 
-首页保留桌面和竖屏两张壁纸。标题用系统衬线字体，正文用 Inter 和 Noto Sans SC，日期与代码用 JetBrains Mono。暖白面板上只用一点暗红标出日期和链接。
+首页有桌面和竖屏两张壁纸。暖白的纸面、墨绿的题字和页眉下的双线，借了一点旧画报的样子。日期和日历上的星期日用朱红标出。标题用系统衬线字体，正文用 Inter 和 Noto Sans SC，日期与代码用 JetBrains Mono。
 
 ## 部署
 

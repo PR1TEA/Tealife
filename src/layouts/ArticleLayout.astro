@@ -99,7 +99,7 @@ const updated =
 
   .article__back {
     display: inline-block;
-    color: var(--color-text-muted);
+    color: var(--color-ink);
     font-size: var(--text-sm);
     text-decoration: none;
   }
@@ -144,9 +144,9 @@ const updated =
   .article__tags span {
     display: inline-block;
     padding: 0.2rem 0.6rem;
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-full);
-    color: var(--color-text-muted);
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-sm);
+    color: var(--color-ink);
     font-size: var(--text-xs);
   }
 
@@ -163,14 +163,16 @@ const updated =
   .article__toc {
     margin-block-end: var(--space-7);
     padding: var(--space-4) var(--space-5);
-    border: 1px solid var(--color-border);
+    border: 1px solid var(--color-border-strong);
     border-radius: var(--radius-md);
     background-color: var(--color-surface);
+    box-shadow: var(--panel-shadow);
   }
 
   .article__toc-title {
+    color: var(--color-accent);
     font-size: var(--text-sm);
-    font-weight: 600;
+    font-weight: 700;
   }
 
   .article__toc ol {
@@ -190,7 +192,7 @@ const updated =
   }
 
   .article__toc a:hover {
-    color: var(--color-text);
+    color: var(--color-accent);
     text-decoration: underline;
   }
 

@@ -159,10 +159,32 @@ const homeSections = SECTIONS.filter((section) => section.href === '/photography
     margin-inline: auto;
     font-size: clamp(1.75rem, 4vw, 3.5rem);
     font-style: italic;
-    font-weight: 400;
+    font-weight: 700;
     line-height: 1.2;
-    letter-spacing: -0.01em;
-    text-shadow: 0 1px 4px var(--color-surface);
+    letter-spacing: -0.025em;
+    text-shadow: 2px 2px var(--color-surface);
+  }
+
+  /* 题字上方的小菱形与细线，不占用排版空间 */
+  .hero__title::before,
+  .hero__title::after {
+    content: '';
+    position: absolute;
+    inset-block-start: -1.25rem;
+    inset-inline-start: 50%;
+    transform: translate(-50%, -50%);
+    background-color: var(--color-accent);
+  }
+
+  .hero__title::before {
+    width: 7rem;
+    height: 1px;
+  }
+
+  .hero__title::after {
+    width: 0.625rem;
+    height: 0.625rem;
+    transform: translate(-50%, -50%) rotate(45deg);
   }
 
   .hero__actions {
@@ -180,17 +202,24 @@ const homeSections = SECTIONS.filter((section) => section.href === '/photography
     align-items: center;
     gap: 0.375rem;
     padding: 0.375rem 0.75rem;
-    border: 1px solid var(--color-border-strong);
+    border: 1px solid var(--color-ink);
     border-radius: var(--radius-sm);
-    background-color: var(--color-panel);
-    color: var(--color-text);
+    background-color: var(--color-surface);
+    color: var(--color-ink);
+    box-shadow: 0 2px var(--color-ink);
     font-size: var(--text-sm);
     line-height: 1;
     text-decoration: none;
     white-space: nowrap;
     transition:
       color var(--duration) var(--ease),
-      border-color var(--duration) var(--ease);
+      background-color var(--duration) var(--ease);
+  }
+
+  .hero__rss {
+    background-color: var(--color-accent);
+    color: var(--color-surface);
+    font-weight: 600;
   }
 
   .hero__email {
@@ -209,8 +238,8 @@ const homeSections = SECTIONS.filter((section) => section.href === '/photography
   .hero__github:hover,
   .hero__email:hover,
   .hero__email.is-copied {
-    color: var(--color-accent);
-    border-color: currentColor;
+    color: var(--color-surface);
+    background-color: var(--color-ink);
   }
 
   .hero__scroll {
@@ -255,9 +284,10 @@ const homeSections = SECTIONS.filter((section) => section.href === '/photography
   .home-profile,
   .home-body__main {
     padding: var(--space-5);
-    border: 1px solid var(--color-border);
+    border: 1px solid var(--color-border-strong);
     border-radius: var(--radius-md);
     background-color: var(--color-panel);
+    box-shadow: var(--panel-shadow);
     -webkit-backdrop-filter: blur(18px) saturate(1.05);
     backdrop-filter: blur(18px) saturate(1.05);
   }
@@ -275,6 +305,7 @@ const homeSections = SECTIONS.filter((section) => section.href === '/photography
 
   .home-articles__title {
     font-size: var(--text-2xl);
+    font-style: italic;
   }
 
   .home-articles__more {
@@ -282,21 +313,22 @@ const homeSections = SECTIONS.filter((section) => section.href === '/photography
     align-items: center;
     gap: 0.25rem;
     padding: 0.375rem 0.75rem;
-    border: 1px solid var(--color-border-strong);
+    border: 1px solid var(--color-ink);
     border-radius: var(--radius-sm);
-    color: var(--color-text-muted);
+    background-color: var(--color-ink);
+    color: var(--color-surface);
     font-size: var(--text-sm);
     line-height: 1;
     text-decoration: none;
     white-space: nowrap;
     transition:
-      color var(--duration) var(--ease),
+      background-color var(--duration) var(--ease),
       border-color var(--duration) var(--ease);
   }
 
   .home-articles__more:hover {
-    color: var(--color-accent);
-    border-color: currentColor;
+    background-color: var(--color-accent);
+    border-color: var(--color-accent);
   }
 
   .home-sections {
@@ -315,8 +347,11 @@ const homeSections = SECTIONS.filter((section) => section.href === '/photography
   }
 
   .section-link__label {
+    color: var(--color-ink);
     font-family: var(--font-display);
     font-size: var(--text-lg);
+    font-style: italic;
+    font-weight: 700;
   }
 
   .section-link__arrow {
