@@ -104,7 +104,7 @@
 
   .calendar__table th:first-child,
   .calendar__table :global(td:first-child) {
-    color: var(--color-accent);
+    color: var(--color-salmon-ink);
   }
 
   /* 这些 td/span 由客户端脚本动态创建，不带 Astro 的 scoped 属性，故用 :global()。 */
@@ -124,8 +124,8 @@
   }
 
   .calendar__table :global(.calendar__today) :global(.calendar__day) {
-    background-color: var(--color-accent);
-    color: var(--color-surface);
+    background-color: var(--color-salmon);
+    color: var(--color-ink);
     font-weight: 700;
   }
 </style>

@@ -39,11 +39,11 @@ function isActive(href: string): boolean {
 
 <style>
   .site-header {
-    border-block-end: 1px solid var(--color-ink);
+    border-block-end: 1px solid var(--color-border-strong);
     background-color: var(--color-panel);
     box-shadow:
       0 3px var(--color-surface),
-      0 4px var(--color-ink);
+      0 4px var(--color-border);
   }
 
   .site-header--overlay {
@@ -107,7 +107,7 @@ function isActive(href: string): boolean {
     text-decoration: underline;
     text-decoration-thickness: 2px;
     text-underline-offset: 0.35em;
-    text-decoration-color: currentColor;
+    text-decoration-color: var(--color-mint);
   }
 
   @media (max-width: 42rem) {
