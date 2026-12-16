@@ -1,16 +1,20 @@
 ---
+import { Image } from 'astro:assets';
 import { getCollection } from 'astro:content';
-import ArticleList from '../components/ArticleList.astro';
 import Calendar from '../components/Calendar.astro';
 import ProfileCard from '../components/ProfileCard.astro';
 import { SECTIONS } from '../config/site';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { formatDate } from '../utils/date';
+import { photos } from '../utils/photos';
 
 const articles = (await getCollection('articles')).sort(
   (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
 );
-const recentArticles = articles.slice(0, 5);
-const homeSections = SECTIONS.filter((section) => section.href === '/photography/');
+const [latest, ...recent] = articles.slice(0, 5);
+const byDate = Map.groupBy(recent, (article) => formatDate(article.data.pubDate));
+const gallery = SECTIONS.find((section) => section.href === '/photography/');
+const previews = photos.length >= 6 ? [photos[2], photos[5], photos[1]] : photos.slice(0, 3);
 ---
 
 <BaseLayout headerOverlay>
@@ -66,42 +70,78 @@ const homeSections = SECTIONS.filter((section) => section.href === '/photography
     </span>
   </section>
 
-  <section class="home-body">
-    <div class="container home-body__layout">
-      <aside class="home-sidebar" aria-label="个人资料与日历">
-        <div class="home-profile">
-          <ProfileCard />
-        </div>
-        <Calendar />
-      </aside>
-
-      <div class="home-body__main">
-        <section class="home-articles" aria-labelledby="articles-title">
-          <div class="home-articles__header">
-            <h2 id="articles-title" class="home-articles__title">
-              Articles
-            </h2>
-            <a class="home-articles__more" href="/articles/" aria-label="更多文章">
-              更多
-              <span aria-hidden="true">→</span>
-            </a>
-          </div>
-          <ArticleList articles={recentArticles} />
-        </section>
-
-        <nav class="home-sections" aria-label="主要内容">
-          {homeSections.map((section) => (
-            <a class="section-link" href={section.href}>
-              <span class="section-link__label">{section.label}</span>
-              <span class="section-link__arrow" aria-hidden="true">
-                →
-              </span>
-            </a>
-          ))}
-        </nav>
-      </div>
+  <div class="home-body">
+    <div class="home-profile">
+      <ProfileCard />
     </div>
-  </section>
+    <div class="modules">
+      {latest && (
+        <a class="panel feature" href={`/articles/${latest.id}/`}>
+          <div class="feature__copy">
+            <div class="feature__meta">
+              <span>最新</span>
+              <time datetime={latest.data.pubDate.toISOString()}>
+                {formatDate(latest.data.pubDate)}
+              </time>
+              / {latest.data.category}
+            </div>
+            <h2>{latest.data.title}</h2>
+            <p>{latest.data.description}</p>
+          </div>
+          {latest.data.cover && (
+            <div class="feature__cover">
+              <Image
+                src={latest.data.cover}
+                width={800}
+                alt={latest.data.coverAlt ?? ''}
+                loading="lazy"
+              />
+            </div>
+          )}
+        </a>
+      )}
+      <section class="panel archive" aria-labelledby="articles-title">
+        <header class="archive__heading">
+          <h2 id="articles-title">Articles</h2>
+          <Calendar />
+          <a class="home-articles__more" href="/articles/">
+            全部文章 <span aria-hidden="true">→</span>
+          </a>
+        </header>
+        {Array.from(byDate, ([stamp, entries]) => (
+          <div class="archive__group">
+            <time datetime={stamp.replaceAll('.', '-')}>
+              {stamp.slice(5)}
+              <small>{stamp.slice(0, 4)}</small>
+            </time>
+            <ul>
+              {entries.map(({ id, data }) => (
+                <li>
+                  <a class="entry" href={`/articles/${id}/`}>
+                    <h3>{data.title}</h3>
+                    <span>{data.category}</span>
+                    <p>{data.description}</p>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+        {!latest && <p>尚无文章。</p>}
+      </section>
+      {gallery && (
+        <a class="panel album" href={gallery.href}>
+          <h2>{gallery.label}</h2>
+          <div class="album__photos">
+            {previews.map((photo) => (
+              <Image src={photo} width={640} alt="" loading="lazy" />
+            ))}
+          </div>
+          <span aria-hidden="true">↗</span>
+        </a>
+      )}
+    </div>
+  </div>
 </BaseLayout>
 
 <style>
@@ -263,115 +303,246 @@ const homeSections = SECTIONS.filter((section) => section.href === '/photography
   }
 
   .home-body {
-    padding-block: clamp(4rem, 9vw, 7rem) 0;
-    background-color: var(--color-bg);
-    background-image:
-      linear-gradient(rgb(231 231 231 / 0.6), rgb(231 231 231 / 0.6)),
-      url('../../images/decorative/backgrounds/desktop_wallpaper.jpg');
-    background-position: center;
-    background-size: cover;
-    background-repeat: no-repeat;
-    background-attachment: fixed;
+    --inset: clamp(1.5rem, 2.3vw, 2.5rem);
+    --gap: clamp(1.375rem, 2.8svh, 2rem);
+    width: min(92%, clamp(42.5rem, 58.333vw, 62rem));
+    margin-inline: auto;
+    padding-top: 4rem;
+    overflow-wrap: anywhere;
   }
 
-  .home-body__layout {
+  .modules {
     display: grid;
-    grid-template-columns: 15rem minmax(0, 42rem);
-    align-items: start;
-    justify-content: center;
-    gap: clamp(2rem, 5vw, 4rem);
+    gap: var(--gap);
   }
 
-  .home-sidebar {
-    position: sticky;
-    inset-block-start: var(--space-6);
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-6);
+  .home-body a {
+    text-decoration: none;
   }
 
-  .home-profile,
-  .home-body__main {
-    padding: var(--space-5);
+  .panel {
     border: 1px solid var(--color-border-strong);
     border-radius: var(--radius-md);
-    background-color: var(--color-panel);
+    background-color: var(--color-surface);
     box-shadow: var(--panel-shadow);
-    -webkit-backdrop-filter: blur(18px) saturate(1.05);
-    backdrop-filter: blur(18px) saturate(1.05);
+    font-size: var(--text-sm);
+    line-height: 1.55;
   }
 
-  .home-articles {
-    padding-block: 0;
+  .panel p,
+  .entry span,
+  .archive small {
+    color: var(--color-text-muted);
+  }
+  .panel a:hover h3,
+  a.panel:hover h2 {
+    color: var(--color-accent);
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
   }
 
-  .home-articles__header {
+  .feature {
+    display: flex;
+    overflow: hidden;
+  }
+  .feature__copy {
+    flex: 1;
+    padding: 1.375rem var(--inset);
+    min-width: 0;
+  }
+  .feature__meta {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: var(--space-4);
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    color: var(--color-accent);
+    font-size: var(--text-xs);
+  }
+  .feature__meta span {
+    color: var(--color-ink);
+    background: var(--color-salmon);
+    padding: 0 0.375rem;
+    border-radius: var(--radius-sm);
+  }
+  .feature h2 {
+    font-size: clamp(1.75rem, 2.75vw, 2.5rem);
+    margin-block: 0.625rem 0.375rem;
+  }
+  .feature__cover {
+    position: relative;
+    width: 43%;
+  }
+  .feature__cover img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 68%;
   }
 
-  .home-articles__title {
-    font-size: var(--text-2xl);
+  .archive {
+    padding: var(--space-4) var(--inset) var(--space-2);
+  }
+
+  .archive__heading {
+    display: flex;
+    align-items: center;
+    gap: var(--space-5);
+    padding-bottom: var(--space-3);
+  }
+
+  .archive h2,
+  .album h2 {
+    margin-right: auto;
+    font-size: 2.5rem;
     font-style: italic;
+    font-weight: 700;
+    letter-spacing: -0.04em;
   }
 
   .home-articles__more {
     gap: 0.25rem;
+    font-size: var(--text-xs);
+    padding: 0.5rem 0.625rem;
   }
 
-  .home-sections {
-    margin-block-start: var(--space-6);
-    border-block-start: 1px solid var(--color-border);
+  .archive__group {
+    display: grid;
+    grid-template-columns: 5.25rem minmax(0, 1fr);
+    gap: var(--space-3);
+    border-top: 1px solid var(--color-border-strong);
+    padding-block: var(--space-1);
+  }
+  .archive__group time {
+    margin-top: var(--space-3);
+    font-size: var(--text-base);
+  }
+  .archive small {
+    display: block;
+    font-size: 0.75rem;
+  }
+  .archive ul {
+    list-style: none;
+    padding: 0;
+  }
+  .archive li + li {
+    border-top: 1px solid var(--color-border);
+  }
+  .entry {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0.25rem 0.5rem;
+    align-items: center;
+    padding-block: var(--space-3);
+  }
+  .entry h3 {
+    font: 700 1.1875rem/1.4 var(--font-display);
+    color: var(--color-ink);
+  }
+  .entry span {
+    font-size: var(--text-xs);
+  }
+  .entry p {
+    grid-column: 1/-1;
+    text-wrap: pretty;
   }
 
-  .section-link {
+  .album {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: var(--space-4);
-    padding-block: var(--space-4);
-    border-block-end: 1px solid var(--color-border);
-    text-decoration: none;
+    gap: var(--space-5);
+    padding: 0.875rem var(--inset);
+  }
+  .album h2 {
+    font-size: 1.5625rem;
+  }
+  .album__photos {
+    display: flex;
+    flex: 1;
+    gap: 0.5rem;
+  }
+  .album__photos img {
+    flex: 1;
+    min-width: 0;
+    height: clamp(4.625rem, 6.3vw, 6.875rem);
+    object-fit: cover;
   }
 
-  .section-link__label {
-    color: var(--color-ink);
-    font-family: var(--font-display);
-    font-size: var(--text-lg);
-    font-style: italic;
-    font-weight: 700;
-  }
-
-  .section-link__arrow {
-    color: var(--color-text-muted);
-    transition:
-      color var(--duration) var(--ease),
-      transform var(--duration) var(--ease);
-  }
-
-  .section-link:hover .section-link__arrow {
-    color: var(--color-text);
-    transform: translateX(0.2rem);
-  }
-
-  @media (max-width: 56rem) {
-    .home-body__layout {
-      grid-template-columns: 1fr;
-    }
-
-    .home-sidebar {
-      position: static;
-    }
-  }
-
-  @media (max-width: 56rem) and (orientation: portrait) {
+  @media (max-width: 60rem) and (orientation: portrait) {
     .home-body {
-      background-image:
-        linear-gradient(rgb(231 231 231 / 0.6), rgb(231 231 231 / 0.6)),
-        url('../../images/decorative/backgrounds/mobile_wallpaper.jpg');
-      background-attachment: scroll;
+      --inset: 1rem;
+      --gap: 1.125rem;
+      width: min(92%, 37.5rem);
+      padding-top: max(93vw, 59svh);
+    }
+    .home-profile {
+      padding: 0.75rem var(--inset);
+      background: var(--color-surface);
+      border: 1px solid var(--color-border-strong);
+      border-radius: var(--radius-md);
+      box-shadow: var(--panel-shadow);
+      margin-bottom: var(--gap);
+    }
+    .panel {
+      font-size: var(--text-xs);
+    }
+    .feature__copy {
+      padding: 1.0625rem 0.375rem 1.0625rem var(--inset);
+    }
+    .feature__meta,
+    .entry span {
+      font-size: 0.6875rem;
+      gap: 0.25rem;
+    }
+    .feature__cover {
+      width: 40%;
+    }
+    .archive__heading {
+      gap: 0.5rem;
+    }
+    .archive h2 {
+      font-size: 2rem;
+    }
+    .home-articles__more {
+      font-size: 0.75rem;
+      padding: 0.375rem 0.5rem;
+    }
+    .archive__group {
+      grid-template-columns: 2.75rem minmax(0, 1fr);
+      gap: 0.625rem;
+    }
+    .archive__group time {
+      font-size: 0.875rem;
+    }
+    .entry h3 {
+      font-size: 1rem;
+    }
+    .album {
+      flex-wrap: wrap;
+      gap: 0.625rem;
+    }
+    .album__photos {
+      order: 1;
+      flex-basis: 100%;
+      gap: 0.375rem;
+    }
+    .album__photos img {
+      height: clamp(3.875rem, 17vw, 7.1875rem);
+    }
+  }
+  @media (max-width: 23rem) {
+    .home-body {
+      --inset: 0.75rem;
+    }
+    .archive h2 {
+      font-size: 1.625rem;
+    }
+    .feature__cover {
+      width: 35%;
+    }
+    .home-articles__more {
+      padding-inline: 0.3125rem;
     }
   }
 </style>

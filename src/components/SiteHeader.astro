@@ -5,7 +5,7 @@ import { SECTIONS, SITE } from '../config/site';
 const pathname = Astro.url.pathname;
 
 interface Props {
-  /** 浮在深色全屏背景上时使用 */
+  /** 首页的导航在滚动时保持可见 */
   overlay?: boolean;
 }
 
@@ -47,10 +47,21 @@ function isActive(href: string): boolean {
   }
 
   .site-header--overlay {
-    position: absolute;
+    position: fixed;
     inset-block-start: 0;
     inset-inline: 0;
     z-index: 20;
+    background-color: var(--color-surface);
+  }
+
+  .site-header--overlay .site-header__inner {
+    min-height: 4rem;
+    width: min(92%, var(--container));
+  }
+
+  .site-header--overlay .brand__icon {
+    width: 1.75rem;
+    height: 1.75rem;
   }
 
   .site-header__inner {
@@ -111,6 +122,22 @@ function isActive(href: string): boolean {
   }
 
   @media (max-width: 42rem) {
+    .site-header--overlay .site-header__inner {
+      padding-block: 0.25rem 0;
+      row-gap: 0;
+    }
+
+    .site-header--overlay .brand,
+    .site-header--overlay .nav a {
+      display: flex;
+      align-items: center;
+      min-height: 2.75rem;
+    }
+
+    .site-header--overlay .nav a {
+      font-size: clamp(0.8125rem, 3.85vw, var(--text-sm));
+    }
+
     .site-header__inner {
       flex-wrap: wrap;
       gap: var(--space-2) var(--space-4);

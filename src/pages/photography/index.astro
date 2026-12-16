@@ -1,25 +1,18 @@
 ---
 import { Image } from 'astro:assets';
-import type { ImageMetadata } from 'astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import { photos } from '../../utils/photos';
 
-const modules = import.meta.glob<{ default: ImageMetadata }>(
-  '/images/photography/*.{avif,AVIF,jpg,JPG,jpeg,JPEG,png,PNG,webp,WEBP}',
-  { eager: true },
-);
+const tiles = photos.map((src, index) => {
+  const isLarge = index % 7 === 0;
+  const isWide = !isLarge && index % 5 === 0;
 
-const photos = Object.entries(modules)
-  .sort(([a], [b]) => a.localeCompare(b, undefined, { numeric: true }))
-  .map(([, module], index) => {
-    const isLarge = index % 7 === 0;
-    const isWide = !isLarge && index % 5 === 0;
-
-    return {
-      src: module.default,
-      alt: `摄影作品 ${index + 1}`,
-      className: isLarge ? 'tile--large' : isWide ? 'tile--wide' : undefined,
-    };
-  });
+  return {
+    src,
+    alt: `摄影作品 ${index + 1}`,
+    className: isLarge ? 'tile--large' : isWide ? 'tile--wide' : undefined,
+  };
+});
 ---
 
 <BaseLayout title="Photography">
@@ -28,9 +21,9 @@ const photos = Object.entries(modules)
       <h1 class="photography__sr-title">Photography</h1>
       <p class="photography__intro">PR1TEA的摄影集，全部由PR1TEA创作，任何时间，任何地点</p>
 
-      {photos.length > 0 && (
+      {tiles.length > 0 && (
         <div class="tiles">
-          {photos.map((photo) => (
+          {tiles.map((photo) => (
             <div class:list={['tile', photo.className]}>
               <Image src={photo.src} alt={photo.alt} width={640} loading="lazy" decoding="async" />
             </div>

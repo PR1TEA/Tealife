@@ -9,12 +9,12 @@
 
   /* 字体 */
   --font-sans:
-    'Inter Variable', 'Noto Sans SC Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI',
-    'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif;
+    'IBM Plex Sans Variable', 'Noto Sans SC Variable', -apple-system, BlinkMacSystemFont,
+    'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif;
   --font-display: Georgia, 'Times New Roman', 'Songti SC', 'Noto Serif CJK SC', SimSun, serif;
   --font-mono:
-    'JetBrains Mono Variable', ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono',
-    monospace;
+    'IBM Plex Mono', 'Noto Sans SC Variable', ui-monospace, SFMono-Regular, Menlo, Consolas,
+    'Liberation Mono', monospace;
 
   /* 字号 */
   --text-xs: 0.8125rem;
@@ -57,7 +57,7 @@
   --duration: 150ms;
   --ease: ease;
 
-  /* 象牙白与暖灰为主，彩色键帽用深色字 */
+  /* 基础色与强调色 */
   --color-bg: #e7e7e7;
   --color-surface: #f7f6ef;
   --color-panel: rgb(247 246 239 / 0.93);
@@ -225,15 +225,22 @@ h4 {
   inset-block-start: var(--space-4);
 }
 
-/* 首页：把主页的壁纸与遮罩延伸到页脚区，让页脚毛玻璃有背景可模糊 */
+/* 首屏自带遮罩。下滑区的壁纸单独固定，避开移动端的 background-attachment 限制。 */
 .home-background {
-  background-image:
-    linear-gradient(rgb(231 231 231 / 0.6), rgb(231 231 231 / 0.6)),
-    url('../../images/decorative/backgrounds/desktop_wallpaper.jpg');
-  background-position: center;
-  background-size: cover;
-  background-repeat: no-repeat;
-  background-attachment: fixed;
+  isolation: isolate;
+}
+
+.home-background::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: url('../../images/decorative/backgrounds/desktop_wallpaper.jpg') 50% 44% /
+    max(119vw, 134lvh) auto no-repeat;
+}
+
+html:has(.home-background) {
+  scroll-padding-top: 6.5rem;
 }
 
 .home-background .site-footer {
@@ -242,18 +249,11 @@ h4 {
   backdrop-filter: blur(18px) saturate(1.05);
 }
 
-@media (max-width: 56rem) and (orientation: portrait) {
-  .home-background {
-    background-image:
-      linear-gradient(rgb(231 231 231 / 0.6), rgb(231 231 231 / 0.6)),
-      url('../../images/decorative/backgrounds/mobile_wallpaper.jpg');
-    background-attachment: scroll;
+@media (max-width: 60rem) and (orientation: portrait) {
+  .home-background::before {
+    background: url('../../images/decorative/backgrounds/mobile_wallpaper.jpg') center 58% / cover
+      no-repeat;
   }
-}
-
-/* 浮在深色背景上的页头，焦点轮廓改用白色 */
-.site-header--overlay :focus-visible {
-  outline-color: var(--color-focus);
 }
 
 @media (prefers-reduced-motion: reduce) {

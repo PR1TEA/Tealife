@@ -1,99 +1,97 @@
 ---
 title: Tealife 的构成与技术栈
-description: 从 Astro 到 Cloudflare Pages，说明 Tealife 的页面、内容、视觉与部署。
+description: 拿《新电脑》做个实验，看看一篇 Markdown 是怎么跑到首页、文章列表和 RSS 里的。
 pubDate: 2026-11-06
-updatedDate: 2026-11-06
+updatedDate: 2026-12-16
 category: 开发笔记
 series: Tealife 指南
 seriesOrder: 3
 tags: ['Astro', '技术栈', '部落格']
 ---
 
-Tealife 是一个静态的个人网站。它没有后台、没有资料库，也没有把前端交给一个 UI
-框架；大部分的工作在 build 时完成，浏览器只负责显示与少数互动。
+我装了一台有 32 个物理核心、128GB 内存和两张独立显卡的工作站，然后用它打开 nano，写了一篇[《新电脑》](/articles/new-computer/)。
+
+假如你在首页看过它，点进 Articles 又看了一遍，订阅了 RSS，打开订阅器，还是它。
+
+那么，从我在 nano 里按下 Ctrl + O，到你在浏览器里看到那张乱七八糟的电脑桌，中间到底发生了些什么？
 
 ## 骨架：Astro 与几个页面
 
-网站由 Astro 7 产生，使用 TypeScript 与 pnpm。页面放在 `src/pages`：
+先说个扫兴的事实。按下 Ctrl + O，确认文件名，文件就保存了。到此为止。哪怕你现在把网页刷新一万次，也看不到我刚写的东西。
 
-- 首页：满版壁纸、个人名片、日历、最新文章与相册入口。
-- `/articles/`：文章列表。
-- `/articles/<slug>/`：文章内页。
-- `/moments/`、`/photography/`、`/friends/`。
-- `/rss.xml`：RSS feed。
+还得构建和发布。Tealife 用的是 Astro 7，页面写在 `src/pages/` 里，构建命令是 `pnpm build`。构建完，打开 `dist/`，你就能找到这些东西：
 
-版面由两个 layout 包住：`BaseLayout` 负责 `<head>`、页首与页尾；
-`ArticleLayout` 加上文章标题、日期、分类、系列、标签、封面与目录。页首与页尾是
-元件；首页再使用 `ProfileCard`、`Calendar` 与 `ArticleList`。
+```text
+dist/
+├── index.html
+├── articles/
+│   ├── index.html
+│   └── new-computer/
+│       └── index.html
+└── rss.xml
+```
+
+当然，我只列了和这篇文章有关的几项。还有[摄影](/photography/)、[动态](/moments/)、[友链](/friends/)和其他文章，以及一大堆名字长得莫名其妙的图片、字体和样式文件。
+
+四个地方都能找到《新电脑》。好在我只写了一遍。
 
 ## 内容：Markdown 进来，HTML 出去
 
-文章和动态都是 Markdown，放在 `src/content` 的 content collections。每篇文章的
-frontmatter 由 schema 验证；标题、摘要、日期、分类、系列、标签、封面都在同一个
-区块。文章内页用 `getCollection` 取得资料、`render` 产生 HTML 与标题资料，目录
-直接由 `##`、`###` 标题生成。
+打开 `src/content/articles/new-computer.md`，最上面有两行 `---`，中间夹着标题、摘要、日期、分类和封面路径。这几行叫 frontmatter。下面才轮到我抱怨内存涨价。
 
-Markdown 管线由 `@astrojs/markdown-remark` 的 unified processor 处理：
-`remark-math` 解析数学，`rehype-katex` 用 KaTeX 渲染；程式码交给 Shiki；表格与清单
-使用 GFM。字体是 Fontsource 的 Inter、Noto Sans SC 与 JetBrains Mono 可变字体。
+Astro 把这个目录里的文章读进 `articles` 集合，按 `src/content.config.ts` 里的规则检查字段。接下来，各个页面用 `getCollection('articles')` 取出自己需要的东西：
 
-内容流程大概是：
+- 首页按发布日期从新到旧取五篇。第一篇单独放，有封面就把封面放在右边。剩下的按日期分组，同一天不用写四遍。
+- [文章列表](/articles/)取全部文章，显示日期、分类、标题和摘要。
+- 文章页调用 `render()`，把正文交给 `ArticleLayout` 排版。二级和三级标题加起来至少有两个时，页面会把它们做成目录。
+- `src/pages/rss.xml.ts` 取标题、链接、发布日期和摘要，写进订阅源。订阅器里没有我那十张照片，倒也不必怀疑它坏了。
 
-```text
-Markdown + frontmatter
-  → content collection
-  → getCollection / render
-  → Astro 页面
-  → 静态 HTML
-```
+所以，如果我把「我装了一台奇怪的电脑」改成「我装了一台正常的电脑」，只改 `description` 就够了。至于读者看完以后信不信，那是另外一回事。
+
+Markdown 由 `@astrojs/markdown-remark` 的 unified 处理器解析。代码高亮用 Shiki，数学公式由 `remark-math` 识别，再交给 `rehype-katex` 排版。想看看它们到底能折腾出些什么，可以去读[《文章格式与写作说明》](/articles/markdown-guide/)。我在那里放了个卡尔曼滤波器。
 
 ## 画面：浅灰、壁纸与毛玻璃
 
-网站只保留浅灰主题。页面背景是 `#e7e7e7`，面板是 `#f3f3f3`；文字 `#1b1b1b`。
-这些颜色集中写在 `src/styles/global.css` 的 CSS 变数，其他页面只引用。
+早先我把名片、日历和文章一起摆在壁纸上，面板后面加了毛玻璃。结果是，找了一张自己喜欢的壁纸，又花了不少心思让自己看不清它。
 
-首页与下方内容都使用同一张壁纸，差别只在遮罩：首页 hero 是一片较亮的壁纸，内容区
-延续同一张图，卡片则用半透明背景与 `backdrop-filter` 做毛玻璃。卡片内的文字保持
-不透明，避免玻璃效果吃掉可读性。
+现在首屏的俄文题字下面还留着一层浅灰色遮罩。往下滚，遮罩跟着题字一起走，下面的壁纸固定不动。最新文章、往期文章和摄影各占一块象牙白的底，空隙里能直接看到原图。桌面用横图，手机竖着拿的时候用另一张。
 
-排版以 `global.css` 的容器、间距与字级变数为主；`prose.css` 只处理文章内文。版面
-用 CSS grid 与 flexbox，没有引入 UI 框架。手机与桌面的差异主要是栏位数与 hero
-背景图，不是两套页面。
+`src/styles/global.css` 里可以找到这些颜色。背景是浅灰 `#e7e7e7`，面板是象牙白 `#f7f6ef`，正文是深灰 `#3b3c38`。薄荷绿 `#b9deca` 和浅鲑粉 `#efc2b0` 只占很小一块。要是想改文章的行距，去找 `src/styles/prose.css`。
+
+正文里的西文用 IBM Plex Sans，中文用 Noto Sans SC，日期和代码用 IBM Plex Mono。标题用系统里的衬线字体。至于公式，还是让 KaTeX 自己处理吧。
 
 ## 小互动：日历与复制
 
-日历是首页名片下方的一个小元件。它用浏览器 `Date` 取得目前年月，画出当月日期；
-没有后端、没有事件、没有导航。年份用完整四位数，闰年交给 `Date`。
+点一下首页 Articles 旁边的日期，能看到这个月的日历。它用的是你设备上的本地时间。假如你在月底看到的月份和我不一样，有可能我们只是没住在同一个时区。
 
-RSS、GitHub 与 email 按钮放在 hero 标题下方。RSS 按钮复制目前网域的
-`/rss.xml`；email 按钮复制 `PR1TEA@icloud.com`；GitHub 直接连到外部。复制成功会
-短暂显示「已复制」。这些互动都是原生 JavaScript，没有框架。
+文章的发布日期则按 UTC 取年月日。要是我写了 `2026-12-15`，总不能因为你换了个地方看博客，我就提前一天把电脑装好了。
+
+首屏的 RSS 和邮箱按钮会往剪贴板里写入订阅地址和邮箱地址。GitHub 那个按钮比较老实，点了就去 GitHub。
 
 ## 图片与资料
 
-网站的图片分成几类：`images/` 下的壁纸、头像与 favicon；文章图片；以及
-`images/photography/` 的相册。相册页会自动收集该资料夹的图片，依档名排序并用
-Astro 的 `<Image>` 输出；文章图片用 Markdown 相对路径；壁纸由 CSS 或首页引入。
+《新电脑》的十张照片放在 `src/content/articles/images/new-computer/`。其中 `P10.avif` 写在 `cover` 里，另外九张写在正文里。假如我在正文开头再插一次 `P10.avif`，你就得连续看两遍我的电脑桌。
 
-设定集中在 `src/config`：`site.ts` 放站名、语系与主要导览；`profile.ts` 放名片
-资料；`friendsconfig.ts` 放友链。文章与动态的内容则在 `src/content`。资料和画面
-分开，新增内容通常不需要碰页面程式。
+[摄影集](/photography/)是另一回事。照片放在 `images/photography/`，`src/utils/photos.ts` 按文件名自然排序，所以 `P2` 在 `P10` 前面。首页那三张小图也从这里取。文章配图不会因为我碰巧给它们起了同样的名字就跑进相册。
+
+站名和导航在 `src/config/site.ts`，头像和个人签名在 `src/config/profile.ts`。想加个朋友，改 `src/config/friendsconfig.ts` 就行，[这里有个例子](/articles/friends-guide/)。
 
 ## 部署：GitHub 到 Cloudflare Pages
 
-`pnpm build` 产生 `dist`，这是一份纯静态档案。Cloudflare Pages 从 GitHub 拉
-repo、安装依赖、执行 build，然后发布 `dist`；这个站不需要
-`@astrojs/cloudflare` adapter，也不需要服务器。
+先纠正一下这个小标题。现在 `blog.pr1tea.org` 用的是 **Cloudflare Workers 和 Workers Assets**。如果你正对着 Pages 的控制台找这个站，那确实找不到。
 
-RSS 的 `/rss.xml` 也是在 build 时产生的静态档。对外订阅的网址就是部署网域加上
-`/rss.xml`。`src/config/site.ts` 的 `SITE.url` 决定 feed 内文章连结的网域；如果
-还没有填，feed 内部会是相对路径，补上正式网域后重新部署即可。
+推送到 GitHub 后，已经接好的自动构建会生成 `dist/`。`wrangler.jsonc` 里有两项值得看一眼：`assets.directory` 指向 `./dist`，`assets.run_worker_first` 设为 `true`。后者意味着请求先交给 `src/worker.ts`，通过检查后，Worker 再用 `env.ASSETS.fetch()` 取回静态文件。
+
+这就解释了为什么一个静态博客会有验证页，也解释了为什么你在本地跑 `pnpm preview`，怎么刷新都见不到它。要连 Worker 一起试，需要配好 `ANUBIS_SECRET`，构建以后再运行 `pnpm exec wrangler dev`。密钥放在本地的 `.dev.vars` 里，别交给 Git。
+
+`/rss.xml` 由 Astro 在构建时生成，不要求订阅器去做那道题。订阅源里每一篇文章的链接用 `SITE.url` 拼出来，留空就只有相对路径。要自己部署，记得填上自己的域名。
 
 ## 为什么是这些选择
 
-这个站的功能不多，重点在让文字和图片有一个稳定、可读的地方。Astro 的静态输出让
-部署很单纯；content collections 让文章与动态有结构；Markdown 让写作留在文字档；
-CSS 变数与少量原生 JS 让视觉和互动可以自己控制。
+写到这里，估计有人要问了。你不是说自己只想写个博客吗？
 
-代价是它不会有即时后台、留言或复杂的应用逻辑；每一篇文章都经过一次 build。对一个
-以内容为主的个人站来说，这样的交换是合理的。
+是啊。
+
+好在我要写下一篇文章的时候，并不需要记住上面这些东西。新建一个文本文件，写几行开头，剩下的时间就可以拿来琢磨，怎么解释我为什么给一张显卡绑了两个机箱风扇。
+
+这件事比配置 Astro 难多了。
