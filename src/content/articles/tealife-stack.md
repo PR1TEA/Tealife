@@ -76,11 +76,15 @@ Markdown 由 `@astrojs/markdown-remark` 的 unified 处理器解析。代码高�
 
 站名和导航在 `src/config/site.ts`，头像和个人签名在 `src/config/profile.ts`。想加个朋友，改 `src/config/friendsconfig.ts` 就行，[这里有个例子](/articles/friends-guide/)。
 
-## 部署：GitHub 到 Cloudflare Pages
+## 部署：从 GitHub 到 Cloudflare Workers
 
-先纠正一下这个小标题。现在 `blog.pr1tea.org` 用的是 **Cloudflare Workers 和 Workers Assets**。如果你正对着 Pages 的控制台找这个站，那确实找不到。
+我把《新电脑》推送到 GitHub 的 `PR1TEA/Tealife` 仓库以后，Cloudflare 就开始从 `main` 分支构建和部署。那次一共花了 1 分 20 秒。至于装这台电脑花了多久，还是别问了。
 
-推送到 GitHub 后，已经接好的自动构建会生成 `dist/`。`wrangler.jsonc` 里有两项值得看一眼：`assets.directory` 指向 `./dist`，`assets.run_worker_first` 设为 `true`。后者意味着请求先交给 `src/worker.ts`，通过检查后，Worker 再用 `env.ASSETS.fetch()` 取回静态文件。
+`blog.pr1tea.org` 是我给 Worker `pr1teablog` 绑的自定义域名。打开 Cloudflare 控制台，右边的绑定里只有一个 `ASSETS`。点开文章看到的 HTML、那十张照片，甚至你现在读这几行字用的字体，都在这批静态资源里。
+
+这些文件是 Astro 在构建时生成的，放在 `dist/` 里。`wrangler.jsonc` 把这个目录指定为静态资源目录，又把 `run_worker_first` 设成了 `true`。所以你打开 `/articles/new-computer/` 时，请求会先到 `src/worker.ts`。通过验证后，Worker 调用 `env.ASSETS.fetch(request)`，把早就生成好的文章页取出来交给浏览器。
+
+顺便一提，我打开控制台的时候，过去 24 小时里这个 Worker 被调用了 896 次。要是能把它理解成有 896 个人读了《新电脑》，我当然很高兴。可惜，浏览器来要一张照片也算一次。
 
 这就解释了为什么一个静态博客会有验证页，也解释了为什么你在本地跑 `pnpm preview`，怎么刷新都见不到它。要连 Worker 一起试，需要配好 `ANUBIS_SECRET`，构建以后再运行 `pnpm exec wrangler dev`。密钥放在本地的 `.dev.vars` 里，别交给 Git。
 
