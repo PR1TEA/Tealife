@@ -153,34 +153,8 @@ const previews = photos.length >= 6 ? [photos[2], photos[5], photos[1]] : photos
     min-height: 100svh;
     padding: var(--space-5);
     overflow: hidden;
-    background-color: var(--color-bg);
-    background-image: url('../../images/decorative/backgrounds/desktop_wallpaper.jpg');
-    background-position: center;
-    background-size: cover;
-    background-repeat: no-repeat;
-    background-attachment: fixed;
     color: var(--color-text);
     text-align: center;
-  }
-  @media (max-width: 56rem) and (orientation: portrait) {
-    .hero {
-      height: 100svh;
-      min-height: 0;
-
-      background-image: url('../../images/decorative/backgrounds/mobile_wallpaper.jpg');
-      background-attachment: scroll;
-      background-size: contain;
-      background-position: center;
-      background-repeat: no-repeat;
-    }
-  }
-
-  /* 暗色遮罩，确保壁纸上的文字可读 */
-  .hero::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background-color: rgb(231 231 231 / 0.6);
   }
 
   .hero__content {
@@ -202,7 +176,9 @@ const previews = photos.length >= 6 ? [photos[2], photos[5], photos[1]] : photos
     font-weight: 700;
     line-height: 1.2;
     letter-spacing: -0.025em;
-    text-shadow: 0 1px 3px var(--color-surface);
+    text-shadow:
+      0 0 3px var(--color-surface),
+      0 1px 8px var(--color-surface);
   }
 
   /* 题字上方的小菱形与细线，不占用排版空间 */

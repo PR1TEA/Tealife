@@ -225,7 +225,7 @@ h4 {
   inset-block-start: var(--space-4);
 }
 
-/* 首屏自带遮罩。下滑区的壁纸单独固定，避开移动端的 background-attachment 限制。 */
+/* 首屏与下滑区共用固定壁纸，避免滚动时出现拼接线。 */
 .home-background {
   isolation: isolate;
 }
@@ -235,8 +235,9 @@ h4 {
   position: fixed;
   inset: 0;
   z-index: -1;
-  background: url('../../images/decorative/backgrounds/desktop_wallpaper.jpg') 50% 44% /
-    max(119vw, 134lvh) auto no-repeat;
+  background: url('../../images/decorative/backgrounds/desktop_wallpaper.jpg') 50% 44% / cover
+    no-repeat;
+  background-size: max(119vw, 134lvh) auto;
 }
 
 html:has(.home-background) {
