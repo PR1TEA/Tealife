@@ -4,6 +4,7 @@ Anubis mascot images
 Mascot design: CELPHASE (https://bsky.app/profile/celphase.bsky.social)
 Source: https://github.com/TecharoHQ/anubis/tree/main/web/static/img
 Files: pensive.webp, happy.webp, reject.webp
+Resized PNG fallbacks: pensive.png, happy.png, reject.png
 
 These mascot images are available under the MIT license used by the Anubis
 repository. The full license text follows.

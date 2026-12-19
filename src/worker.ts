@@ -207,6 +207,7 @@ function challengePage(config: Record<string, unknown>): Response {
   body {
     display: grid;
     place-items: center;
+    min-height: 100vh;
     min-height: 100svh;
     margin: 0;
     padding: 1.5rem;
@@ -216,18 +217,19 @@ function challengePage(config: Record<string, unknown>): Response {
     line-height: 1.6;
   }
   main {
-    width: min(100%, 28rem);
+    width: 100%;
+    max-width: 28rem;
     padding: 2rem;
     border: 1px solid #cfcfcf;
     border-radius: 0.75rem;
     background: #f3f3f3;
-    box-shadow: 0 12px 40px rgb(0 0 0 / 0.08);
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.08);
   }
   h1 { margin: 0 0 0.75rem; font-size: 1.35rem; }
   p { margin: 0 0 1rem; color: #5c5c5c; font-size: 0.95rem; }
   .status { font-variant-numeric: tabular-nums; }
-  .error { display: none; color: #8b1a1a; }
-  .error[data-visible="true"] { display: block; }
+  .error { color: #8b1a1a; }
+  button { padding: 0.5rem 1rem; font: inherit; cursor: pointer; }
   .mascot {
     display: block;
     width: 7.5rem;
@@ -236,7 +238,7 @@ function challengePage(config: Record<string, unknown>): Response {
     object-fit: contain;
   }
   footer {
-    margin-block-start: 1.25rem;
+    margin-top: 1.25rem;
     color: #8a8a8a;
     font-size: 0.75rem;
     text-align: center;
@@ -246,72 +248,102 @@ function challengePage(config: Record<string, unknown>): Response {
 </head>
 <body>
 <main>
-  <img class="mascot" id="mascot" src="/anubis/pensive.webp" alt="Anubis 吉祥物" width="120" height="120">
+  <picture>
+    <source id="mascot-webp" type="image/webp" srcset="/anubis/pensive.webp">
+    <img class="mascot" id="mascot" src="/anubis/pensive.png" alt="Anubis 吉祥物" width="120" height="120">
+  </picture>
   <h1>安全验证</h1>
-  <p>这个站点使用浏览器端计算来确认访客是真实浏览器。计算会在一两秒内完成，不需要操作。</p>
-  <p class="status" id="status">正在验证…</p>
-  <p class="error" id="error">验证失败，请刷新页面重试。</p>
-  <noscript><p class="error" data-visible="true">需要启用 JavaScript 才能通过验证。</p></noscript>
+  <p>浏览器会自动完成计算。旧设备可能需要更长时间，请保持此页面打开。</p>
+  <p class="status" id="status" role="status">若验证未启动，请启用 JavaScript 或换用较新的浏览器。</p>
+  <p class="error" id="error" role="alert" hidden></p>
+  <button type="button" id="retry" hidden>重新验证</button>
   <footer>
     安全验证 · 插画：<a href="https://bsky.app/profile/celphase.bsky.social" target="_blank" rel="noopener noreferrer">CELPHASE</a>
     · <a href="/anubis/ATTRIBUTIONS.txt">MIT</a>
   </footer>
 </main>
 <script>
+(async function () {
+  // This inline script is not transpiled by Wrangler. Keep it compatible with iOS 12.
   const config = ${jsonConfig};
   const status = document.getElementById('status');
   const error = document.getElementById('error');
-  const mascot = document.getElementById('mascot');
-  const encoder = new TextEncoder();
-  const prefix = '0'.repeat(config.difficulty);
+  const retry = document.getElementById('retry');
+  retry.onclick = () => window.location.reload();
 
-  async function hash(nonce) {
-    const digest = await crypto.subtle.digest('SHA-256', encoder.encode(config.challenge + ':' + nonce));
-    return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, '0')).join('');
+  function showMascot(name) {
+    document.getElementById('mascot-webp').srcset = '/anubis/' + name + '.webp';
+    document.getElementById('mascot').src = '/anubis/' + name + '.png';
   }
 
-  async function solve() {
-    if (!crypto?.subtle) throw new Error('WebCrypto unavailable');
-    for (let nonce = 0; ; nonce += 1) {
-      const digest = await hash(nonce);
-      if (digest.startsWith(prefix)) return nonce;
-      if (nonce > 0 && nonce % 1000 === 0) {
+  function fail(message) {
+    status.textContent = '验证未完成';
+    error.textContent = message;
+    error.hidden = false;
+    retry.hidden = false;
+    showMascot('reject');
+  }
+
+  let timedOut = false;
+  function timeout(message) {
+    timedOut = true;
+    fail(message);
+  }
+
+  let timer;
+  let failure = '浏览器无法完成计算，请检查是否使用 HTTPS 或换用较新的浏览器。';
+  try {
+    if (!window.crypto || !window.crypto.subtle || !window.crypto.subtle.digest ||
+        !window.TextEncoder || !window.fetch) return fail(failure);
+    if (navigator.cookieEnabled === false) return fail('请启用本站的 Cookie 后重试。');
+
+    status.textContent = '正在验证…';
+    timer = setTimeout(() => timeout('计算超时，请重新验证。'), ${CHALLENGE_TTL_MS - 30_000});
+    const encoder = new TextEncoder();
+    const prefix = '0'.repeat(config.difficulty);
+    const prefixBytes = Math.ceil(config.difficulty / 2);
+    let nonce = 0;
+    let lastUpdate = Date.now();
+    while (!timedOut) {
+      const input = encoder.encode(config.challenge + ':' + nonce);
+      const digest = await window.crypto.subtle.digest('SHA-256', input);
+      // Only the leading bytes are needed, even for odd-length hex prefixes.
+      const bytes = new Uint8Array(digest, 0, prefixBytes);
+      const hex = Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('');
+      if (hex.startsWith(prefix)) break;
+      nonce += 1;
+      if (Date.now() - lastUpdate >= 500) {
         status.textContent = '正在验证… ' + nonce.toLocaleString() + ' 次';
         await new Promise((resolve) => setTimeout(resolve, 0));
+        lastUpdate = Date.now();
       }
     }
-  }
+    if (timedOut) return;
 
-  (async () => {
-    try {
-      const nonce = await solve();
-      status.textContent = '验证通过，正在进入…';
-      const response = await fetch(config.verify, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          challenge: config.challenge,
-          ts: config.ts,
-          sig: config.sig,
-          nonce,
-        }),
-      });
-      if (!response.ok) throw new Error('verify failed');
-      if (mascot) mascot.src = '/anubis/happy.webp';
-      await new Promise((resolve) => setTimeout(resolve, 200));
-      const target = new URL(config.redirect, window.location.origin);
-      const redirect =
-        target.origin === window.location.origin
-          ? target.pathname + target.search + target.hash
-          : '/';
-      window.location.replace(redirect);
-    } catch (cause) {
-      console.error(cause);
-      if (mascot) mascot.src = '/anubis/reject.webp';
-      status.textContent = '验证失败';
-      error.dataset.visible = 'true';
-    }
-  })();
+    clearTimeout(timer);
+    status.textContent = '计算完成，正在提交…';
+    failure = '无法提交验证结果，请检查网络后重试。';
+    timer = setTimeout(() => timeout('提交超时，请检查网络后重试。'), 30000);
+    const response = await fetch(config.verify, {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ challenge: config.challenge, ts: config.ts, sig: config.sig, nonce }),
+    });
+    if (timedOut) return;
+    if (!response.ok) return fail('服务器未接受验证结果，请重新验证。');
+    clearTimeout(timer);
+    showMascot('happy');
+    status.textContent = '验证通过，正在进入…';
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    const target = new URL(config.redirect, window.location.origin);
+    window.location.replace(target.origin === window.location.origin ? target.href : '/');
+  } catch (cause) {
+    if (!timedOut) fail(failure);
+  } finally {
+    clearTimeout(timer);
+  }
+})();
 </script>
 </body>
 </html>`;
