@@ -9,7 +9,7 @@ seriesOrder: 2
 tags: ['Friends', '友链', '教学']
 ---
 
-如果你只是想在 [Friends](/friends/) 里加个友链，打开 `src/config/friendsconfig.ts`，照着里面的「鼠子」再写一份，把名字、头像、简介和网址换掉就行了。
+如果你只是想在 [Friends](/friends/) 里加个友链，打开 `src/config/friendsconfig.ts`，照着里面的再写一份，把名字、头像、简介和网址换掉就行了。
 
 当然，记得把原来那份留着。不然加完一位朋友，朋友的数量倒是一点没变。
 

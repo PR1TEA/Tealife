@@ -6,7 +6,7 @@ updatedDate: 2026-12-22
 category: 开发笔记
 series: Tealife 指南
 seriesOrder: 3
-tags: ['Astro', '技术栈', '部落格']
+tags: ['Astro', '技术栈', 'blog']
 ---
 
 我装了一台有 32 个物理核心、128GB 内存和两张独立显卡的工作站，然后用它打开 nano，写了一篇[《新电脑》](/articles/new-computer/)。
