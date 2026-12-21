@@ -56,8 +56,6 @@ pnpm dev
 | `pnpm preview`      | 在本地预览上一次构建的结果                       |
 | `pnpm format:check` | 检查排版，不改写文件                             |
 
-`pnpm dev` 和 `pnpm preview` 只运行 Astro。要在本地测试 Anubis 风格的验证页，请看[部署](#部署)。
-
 ## 写内容
 
 我写[《新电脑》](src/content/articles/new-computer.md)用的是 nano。你当然可以用别的编辑器。
@@ -110,10 +108,19 @@ category: '摄影'
 
 </details>
 
+## 第一次打开博客时的 Anubis
+
+我在 kernel.org 上见过 Anubis，也想请它来博客坐坐。它在页面下方算一道小题，你可以边看文章边等它报出次数，也可以点「跳过」或按 Esc 让它收工。
+
+[开场卡片](src/components/AnubisIntro.astro)会启动一个 [Web Worker](public/anubis/puzzle.js)，寻找以 `00` 开头的 SHA-256 摘要，最多算 1.5 秒。正文随 HTML 一起送达，禁用 JavaScript 也能读。爬虫不需要通行证，访问控制和限速可在 Cloudflare 单独配置。
+
+- **关闭开场**：把 [site.ts](src/config/site.ts) 中的 `SITE.anubisIntro` 设为 `false`，重新构建。
+- **重看开场**：浏览器会在本地记住这次见面 30 天。用新的隐私窗口打开 `pnpm dev` 或 `pnpm preview` 给出的本机地址，或删除该站点的 localStorage 键 `tealife:anubis-until` 后刷新。
+
 ## 部署
 
 <details>
-<summary>Cloudflare Workers、首次部署与本地验证</summary>
+<summary>用 Cloudflare Workers 部署静态文件</summary>
 
 Tealife 通过 **Cloudflare Workers + Workers Assets** 部署。`blog.pr1tea.org` 是 Worker `pr1teablog` 的自定义域。
 
@@ -122,31 +129,7 @@ pnpm build
 pnpm exec wrangler deploy
 ```
 
-`wrangler.jsonc` 将 `./dist` 作为静态资源目录，并设置：
-
-- `assets.run_worker_first = true`：先运行 `src/worker.ts`。
-- `assets.binding = "ASSETS"`：Worker 通过 `env.ASSETS.fetch()` 读取静态资源。
-
-首次部署时，如果 Worker 还只有静态资产（没有 `main`），Cloudflare 不允许添加运行时 secret。先执行上面的 `wrangler deploy` 部署脚本，再运行：
-
-```bash
-pnpm exec wrangler secret put ANUBIS_SECRET
-```
-
-部署脚本后、设置 secret 前，站点会返回 503；设置完成后立即恢复。也可以 push 触发首次构建，然后在 Worker 的 Settings → Variables and Secrets 添加 secret。
-
-`ANUBIS_SECRET` 是 Worker 的运行时 secret，只需设置一次；之后 Git push 触发的自动构建不会清除它。不要把它写进 `wrangler.jsonc`，也不要只放在构建变量里。
-
-要在本地试一下验证页，不必先部署到 Cloudflare。在项目根目录运行以下命令。如果已经有了 `.dev.vars`，就跳过复制那一步。
-
-```bash
-cp .dev.vars.example .dev.vars
-# 修改 .dev.vars 中的 ANUBIS_SECRET
-pnpm build
-pnpm exec wrangler dev
-```
-
-`POW_DIFFICULTY` 可选，默认为 `4`。配置好密钥后，访问 `/rss.xml`、`/robots.txt`、`/_astro/*`、`/images/*` 不需要验证。Worker 也会放行名单里的爬虫，按 User-Agent 匹配。
+[wrangler.jsonc](wrangler.jsonc) 指向 `dist/`，无需配置运行时密钥。其他静态托管服务也可以直接发布这个目录。从旧版升级时，等静态版本上线后再清理旧的 `ANUBIS_SECRET`，以免旧版返回 503。
 
 部署前请在 `src/config/site.ts` 中填写：
 
@@ -185,7 +168,7 @@ pnpm install
 pnpm dev
 ```
 
-Run `pnpm check` for Astro and TypeScript diagnostics. `pnpm build` generates static HTML, optimized images, and RSS in `dist/`. Run `pnpm preview` to serve that build locally. Neither Astro command runs the Worker.
+Run `pnpm check` for Astro and TypeScript diagnostics. `pnpm build` generates static HTML, optimized images, and RSS in `dist/`. Run `pnpm preview` to serve that build locally.
 
 ### Writing and configuration
 
@@ -195,10 +178,19 @@ Run `pnpm check` for Astro and TypeScript diagnostics. `pnpm build` generates st
 - **Site and links:** Edit [site.ts](src/config/site.ts), [profile.ts](src/config/profile.ts), or [friendsconfig.ts](src/config/friendsconfig.ts). Friend links with higher `weight` appear first. Set `enabled: false` to hide one.
 - **Styles:** [global.css](src/styles/global.css) defines the palette, typography, and containers. [prose.css](src/styles/prose.css) styles the body of articles and moments.
 
+### A visit from Anubis
+
+I saw Anubis on kernel.org and wanted it to visit my blog too. On your first visit, a [small card](src/components/AnubisIntro.astro) shows how many attempts it takes to find a SHA-256 digest starting with `00`. The [Web Worker](public/anubis/puzzle.js) has 1.5 seconds to try. Keep reading, press Esc, or click the skip button.
+
+Every request gets the full HTML, even without JavaScript. Configure access rules and rate limits separately in Cloudflare.
+
+- To disable the greeting, set `SITE.anubisIntro` to `false` in [site.ts](src/config/site.ts) and rebuild.
+- To see it again before the 30 days are up, open the local dev or preview URL in a fresh private window, or remove `tealife:anubis-until` from the site's localStorage and reload.
+
 ### Deployment
 
 <details>
-<summary>Cloudflare Workers, first deployment, and local testing</summary>
+<summary>Deploy static assets with Cloudflare Workers</summary>
 
 Tealife is deployed as a **Cloudflare Worker with Workers Assets**. `blog.pr1tea.org` is a custom domain on the `pr1teablog` Worker.
 
@@ -207,31 +199,7 @@ pnpm build
 pnpm exec wrangler deploy
 ```
 
-`wrangler.jsonc` serves `./dist` as static assets and sets:
-
-- `assets.run_worker_first = true`: run `src/worker.ts` before assets.
-- `assets.binding = "ASSETS"`: the Worker reads assets with `env.ASSETS.fetch()`.
-
-On the first deploy, if the Worker currently has only static assets (no `main`), Cloudflare will not allow runtime secrets. Run the `wrangler deploy` step above first, then:
-
-```bash
-pnpm exec wrangler secret put ANUBIS_SECRET
-```
-
-The site returns 503 between deploying the script and setting the secret; it recovers immediately after. Alternatively, push to trigger the first build, then add the secret in the Worker's Settings → Variables and Secrets.
-
-`ANUBIS_SECRET` is a Worker runtime secret. Set it once; later Git-push builds will not remove it. Do not put it in `wrangler.jsonc` or only in build-time variables.
-
-To test the challenge locally, skip the deploy step. Only copy the example if you don’t already have a `.dev.vars` file.
-
-```bash
-cp .dev.vars.example .dev.vars
-# set ANUBIS_SECRET in .dev.vars
-pnpm build
-pnpm exec wrangler dev
-```
-
-`POW_DIFFICULTY` is optional and defaults to `4`. With the secret configured, `/rss.xml`, `/robots.txt`, `/_astro/*`, `/images/*`, and requests matching the User-Agent allowlist pass through without a challenge.
+[wrangler.jsonc](wrangler.jsonc) points to `dist/`. You can publish the same directory on any static host without runtime secrets. If upgrading, wait until the static deployment is live before removing the old `ANUBIS_SECRET` to avoid a 503 on the old version.
 
 Before deploying, set these in `src/config/site.ts`:
 

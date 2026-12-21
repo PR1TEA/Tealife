@@ -2,7 +2,7 @@
 title: Tealife 的构成与技术栈
 description: 拿《新电脑》做个实验，看看一篇 Markdown 是怎么跑到首页、文章列表和 RSS 里的。
 pubDate: 2026-11-06
-updatedDate: 2026-12-16
+updatedDate: 2026-12-22
 category: 开发笔记
 series: Tealife 指南
 seriesOrder: 3
@@ -80,13 +80,19 @@ Markdown 由 `@astrojs/markdown-remark` 的 unified 处理器解析。代码高�
 
 我把《新电脑》推送到 GitHub 的 `PR1TEA/Tealife` 仓库以后，Cloudflare 就开始从 `main` 分支构建和部署。那次一共花了 1 分 20 秒。至于装这台电脑花了多久，还是别问了。
 
-`blog.pr1tea.org` 是我给 Worker `pr1teablog` 绑的自定义域名。打开 Cloudflare 控制台，右边的绑定里只有一个 `ASSETS`。点开文章看到的 HTML、那十张照片，甚至你现在读这几行字用的字体，都在这批静态资源里。
+`blog.pr1tea.org` 是我给 `pr1teablog` 绑的自定义域名。Astro 把文章、照片和字体都放在 `dist/` 里，`wrangler.jsonc` 告诉 Cloudflare 去哪里找它们。你打开 `/articles/new-computer/` 时，拿到的就是构建时写好的 HTML。
 
-这些文件是 Astro 在构建时生成的，放在 `dist/` 里。`wrangler.jsonc` 把这个目录指定为静态资源目录，又把 `run_worker_first` 设成了 `true`。所以你打开 `/articles/new-computer/` 时，请求会先到 `src/worker.ts`。通过验证后，Worker 调用 `env.ASSETS.fetch(request)`，把早就生成好的文章页取出来交给浏览器。
+## 那只猫还在算什么
 
-顺便一提，我打开控制台的时候，过去 24 小时里这个 Worker 被调用了 896 次。要是能把它理解成有 896 个人读了《新电脑》，我当然很高兴。可惜，浏览器来要一张照片也算一次。
+我在 kernel.org 上见过 Anubis，觉得有意思，也想给自己的博客装一个。
 
-这就解释了为什么一个静态博客会有验证页，也解释了为什么你在本地跑 `pnpm preview`，怎么刷新都见不到它。要连 Worker 一起试，需要配好 `ANUBIS_SECRET`，构建以后再运行 `pnpm exec wrangler dev`。密钥放在本地的 `.dev.vars` 里，别交给 Git。
+最早我写了个 Cloudflare Worker，拦在静态文件前面。你想看我花了 1999 块钱买的显卡，得先借我一点 CPU。浏览器要反复换数字，直到算出的 SHA-256 摘要以四个零开头。平均得试 65,536 次。
+
+后来我发现，显卡是我买的，电费却要你出。更麻烦的是，碰到不会跑 JavaScript 的阅读工具，它连显卡的照片都看不见。
+
+现在我把题目搬到了页面下方的小卡片里。浏览器另开一个 Web Worker 算题，找到开头两个零就收工，平均试 256 次。你可以看看这回运气怎么样，也可以按 Esc。算了 1.5 秒还没找到，我就当它今天请假了。
+
+这个 Web Worker 跑在你的浏览器里。关掉 JavaScript，猫就不来了，文章还在。浏览器会在本地记住见过它的时间，接下来 30 天里，你可以放心地多看几遍我的电脑桌。
 
 `/rss.xml` 由 Astro 在构建时生成，不要求订阅器去做那道题。订阅源里每一篇文章的链接用 `SITE.url` 拼出来，留空就只有相对路径。要自己部署，记得填上自己的域名。
 
