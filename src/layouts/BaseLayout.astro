@@ -5,6 +5,7 @@ import '@fontsource-variable/noto-sans-sc';
 import '@fontsource/ibm-plex-mono/400.css';
 import '@fontsource/ibm-plex-mono/500.css';
 import '../styles/global.css';
+import AnubisIntro from '../components/AnubisIntro.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import SiteHeader from '../components/SiteHeader.astro';
 import { SITE } from '../config/site';
@@ -46,5 +47,6 @@ const pageTitle = title ? `${title} — ${SITE.name}` : SITE.name;
       <slot />
     </main>
     <SiteFooter />
+    {SITE.anubisIntro && <AnubisIntro />}
   </body>
 </html>

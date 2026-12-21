@@ -1,0 +1,109 @@
+<template id="anubis-intro">
+  <aside aria-label="Anubis">
+    <img src="/anubis/pensive.png" width="76" height="76" alt="" />
+    <div>
+      <strong>你先看，我算道题。</strong>
+      <p>正在找一个以 00 开头的 SHA-256…</p>
+    </div>
+    <button type="button">跳过</button>
+  </aside>
+</template>
+
+<script>
+  function greet() {
+    if (!window.Worker || !window.crypto?.subtle || document.hidden) return;
+    const key = 'tealife:anubis-until';
+    const now = Date.now();
+    if (Number(localStorage.getItem(key)) > now) return;
+    localStorage.setItem(key, String(now + 30 * 86400000));
+
+    const template = document.querySelector<HTMLTemplateElement>('#anubis-intro')!;
+    const card = template.content.querySelector('aside')!;
+    const button = card.querySelector('button')!;
+    const worker = new Worker('/anubis/puzzle.js');
+    let timer = window.setTimeout(close, 1500);
+
+    function close() {
+      clearTimeout(timer);
+      worker.terminate();
+      card.remove();
+      document.removeEventListener('keydown', onKey);
+      window.removeEventListener('pagehide', close);
+    }
+
+    function onKey(event: KeyboardEvent) {
+      if (event.key === 'Escape') close();
+    }
+
+    button.onclick = close;
+    document.addEventListener('keydown', onKey);
+    window.addEventListener('pagehide', close);
+    worker.onerror = close;
+    worker.onmessage = ({ data }) => {
+      if (!data) return close();
+      worker.terminate();
+      clearTimeout(timer);
+      timer = window.setTimeout(close, 3500);
+      card.querySelector('img')!.src = '/anubis/happy.png';
+      card.querySelector('strong')!.textContent = '算完了，欢迎来喝茶！';
+      card.querySelector('p')!.textContent = '试了 ' + data + ' 次，找到了以 00 开头的 SHA-256。';
+      button.textContent = '关闭';
+    };
+    document.body.append(card);
+  }
+
+  try {
+    greet();
+  } catch {
+    // Storage or background workers may be disabled. The page is already readable.
+  }
+</script>
+
+<style>
+  aside {
+    position: fixed;
+    z-index: 100;
+    inset: auto 0 max(1rem, env(safe-area-inset-bottom));
+    margin: auto;
+    width: min(25rem, 94vw);
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem;
+    background: var(--color-surface);
+    color: var(--color-ink);
+    border: 1px solid var(--color-border);
+    border-radius: 1rem;
+    box-shadow: 0 6px 28px #0002;
+    font-size: var(--text-sm);
+    line-height: var(--leading-snug);
+  }
+
+  img {
+    width: min(18vw, 76px);
+  }
+
+  p {
+    margin: 0.25rem 0 0;
+    font-size: var(--text-xs);
+  }
+
+  button {
+    flex: none;
+    margin-left: auto;
+    padding: 0.65rem;
+    background: var(--color-mint);
+    color: #254839;
+    border: 0;
+    border-radius: var(--radius-full);
+    font-size: var(--text-xs);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    aside {
+      background: #252c29;
+      color: #f7f6ef;
+      border-color: #46534b;
+    }
+  }
+</style>

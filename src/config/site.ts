@@ -4,6 +4,7 @@
  */
 export const SITE = {
   name: 'Tealife',
+  anubisIntro: true,
   /** 正式域名；尚未提供前留空，避免输出错误的 canonical 链接。 */
   url: '',
   /** 站点描述；尚未提供前留空，避免输出错误的 meta description。 */
