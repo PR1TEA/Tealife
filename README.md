@@ -136,7 +136,7 @@ pnpm exec wrangler deploy
 - `SITE.url`：正式网址，建议使用自定义域名作为 canonical。
 - `SITE.description`：站点描述，用于 meta description 与 RSS。
 
-如果 `SITE.url` 留空，RSS 中的文章链接可能会是相对路径。`.npmrc` 还配置了 Node 下载镜像；如果构建时下载 Node 停滞，可以检查该镜像设置。
+`SITE.url` 必须是完整网址，RSS 用它生成文章的绝对链接。`.npmrc` 还配置了 Node 下载镜像；如果构建时下载 Node 停滞，可以检查该镜像设置。
 
 </details>
 
@@ -206,7 +206,7 @@ Before deploying, set these in `src/config/site.ts`:
 - `SITE.url`: the production URL, preferably a custom domain used as the canonical URL.
 - `SITE.description`: the site description used for the meta description and RSS.
 
-If `SITE.url` is empty, RSS item links may be relative. `.npmrc` also configures a Node download mirror; if installs stall during deployment, check that mirror setting.
+Set `SITE.url` to a complete URL so RSS readers can open article links. `.npmrc` also configures a Node download mirror; if installs stall during deployment, check that mirror setting.
 
 </details>
 

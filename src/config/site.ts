@@ -5,8 +5,8 @@
 export const SITE = {
   name: 'Tealife',
   anubisIntro: true,
-  /** 正式域名；尚未提供前留空，避免输出错误的 canonical 链接。 */
-  url: '',
+  /** RSS 使用此地址生成绝对链接。 */
+  url: 'https://blog.pr1tea.org',
   /** 站点描述；尚未提供前留空，避免输出错误的 meta description。 */
   description: '',
   lang: 'zh-Hans',

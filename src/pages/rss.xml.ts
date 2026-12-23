@@ -19,17 +19,18 @@ export const GET: APIRoute = async () => {
     (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
   );
 
-  const base = SITE.url ? new URL(SITE.url) : null;
-  const feedUrl = (path: string) => (base ? new URL(path, base).href : path);
+  const base = new URL(SITE.url);
+  const feedUrl = (path: string) => escapeXml(new URL(path, base).href);
 
   const items = articles
     .map((article) => {
-      const link = feedUrl(`/articles/${article.id}/`);
+      // 保留已发布的路径型 GUID，避免阅读器把旧文章当作新条目。
+      const path = `/articles/${article.id}/`;
 
       return `<item>
         <title>${escapeXml(article.data.title)}</title>
-        <link>${escapeXml(link)}</link>
-        <guid isPermaLink="false">${escapeXml(link)}</guid>
+        <link>${feedUrl(path)}</link>
+        <guid isPermaLink="false">${escapeXml(path)}</guid>
         <pubDate>${article.data.pubDate.toUTCString()}</pubDate>
         <description>${escapeXml(article.data.description)}</description>
       </item>`;
@@ -37,10 +38,11 @@ export const GET: APIRoute = async () => {
     .join('\n');
 
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
-<rss version="2.0">
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
     <title>${escapeXml(SITE.name)}</title>
-    <link>${escapeXml(feedUrl('/'))}</link>
+    <link>${feedUrl('/')}</link>
+    <atom:link href="${feedUrl('/rss.xml')}" rel="self" type="application/rss+xml" />
     <description>${escapeXml(SITE.description || SITE.name)}</description>
     <language>${escapeXml(SITE.lang)}</language>
     <lastBuildDate>${new Date().toUTCString()}</lastBuildDate>
